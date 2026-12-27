@@ -1,0 +1,71 @@
+ANOMALIAS SIMULTANEAS MES / MNQ (S&P 500 / Nasdaq 100) - v1.5.0
+================================================================
+
+Que es:
+Un detector de anomalias estadisticas simultaneas en los futuros MES y MNQ.
+Calcula las senales con velas de 5 minutos y las muestra en una grafica
+interactiva y en un indicador para ATAS X. No es prediccion ni asesoramiento
+financiero.
+
+Contenido de la carpeta:
+- detector\anomaly_detector.py          Descarga datos y calcula las senales.
+- tools\graficar_anomalias.py           Crea y abre la grafica interactiva.
+- tools\actualizar_atas.py              Instala y actualiza el indicador en ATAS.
+- indicators\atas\AnomaliasSimultaneas.cs  Codigo del indicador para ATAS.
+- tools\auto_actualizar.cmd             Un ciclo completo para la tarea automatica.
+- README.md                            Manual completo (en espanol).
+
+Lo que necesitas:
+1. Windows con Python 3 instalado (https://www.python.org/downloads/).
+   Al instalar, marca la casilla "Add python.exe to PATH".
+   Comprueba en CMD:  python --version
+2. ATAS X (solo para ver las flechas en el grafico).
+   No hace falta instalar librerias extra de Python.
+
+Pasos rapidos (abre CMD en la carpeta donde descomprimas el ZIP):
+  cd /d "C:\ruta\donde\descomprimas\anomalias-mes-mnq"
+
+1) Descargar datos y calcular senales:
+  python detector\anomaly_detector.py
+
+2) Ver la grafica (se abre en el navegador):
+  python tools\graficar_anomalias.py
+  Para ver todo el historial:  python tools\graficar_anomalias.py --dias 0
+
+3) Ver las senales en ATAS (con ATAS abierto):
+  - En ATAS activa la conexion con IA.
+  - En %APPDATA%\ATAS X\AIConnect.cnf deben estar:
+      "IsEnabled": true, "AllowModify": true, "AllowCode": true
+  - Ejecuta en CMD:
+      python tools\actualizar_atas.py
+
+  El script actualiza todos los graficos de MES y MNQ que ya tienen el
+  indicador agregado. Si un grafico no lo tiene, agregalo desde ATAS
+  (Indicadores -> Anomalias Simultaneas SP/NQ (MNQ)) o usa --todos.
+
+  Alternativa manual (sin conexion IA):
+  - Ejecuta:  python tools\actualizar_atas.py --preparar
+  - Copia todo el texto de signals\atas_senales.txt
+  - En ATAS, abre Script Lab / Indicadores y crea el indicador
+    "Anomalias Simultaneas SP/NQ (MNQ)" con el codigo de
+    indicators\atas\AnomaliasSimultaneas.cs
+  - En los ajustes del indicador, pega el texto en
+    "Senales (datos del detector)" y pulsa Aplicar.
+
+4) Actualizacion automatica cada 3 minutos (opcional, CMD como administrador):
+  schtasks /Create /TN "Anomalias ATAS" /TR "C:\ruta\donde\descomprimas\anomalias-mes-mnq\tools\auto_actualizar.cmd" /SC MINUTE /MO 3 /F
+
+  Apagarla:        schtasks /Change /TN "Anomalias ATAS" /DISABLE
+  Volver a encender: schtasks /Change /TN "Anomalias ATAS" /ENABLE
+  Ver estado:      schtasks /Query /TN "Anomalias ATAS" /FO LIST
+  Borrarla:        schtasks /Delete /TN "Anomalias ATAS" /F
+
+Como leer las marcas:
+- Grafica: triangulo verde/rojo = senal base; triangulo hueco = extendida;
+  rombo hueco = ampliada; cuadrado hueco = senal fuerte.
+- ATAS: flechas verdes/rojas = base; cian/violeta = ampliada;
+  naranja (arriba) / rosa (abajo) = fuerte.
+- El indicador funciona en graficos de MES y MNQ; en 1m la flecha cae en la
+  vela que abre el bloque de 5m y en 5m en la vela de las :00, :05, :10, etc.
+
+Mas detalles y opciones: mira README.md.

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.freebuff/
+.cloud-attachments/
+
+# Salidas generadas (se crean al ejecutar el detector y la grafica)
+signals/signals.csv
+signals/signals.json
+signals/backtest.json
+signals/grafico_anomalias.html
+signals/report.txt
+signals/atas_senales.txt
